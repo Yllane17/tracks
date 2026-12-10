@@ -12,7 +12,8 @@ class NiveauResourceController extends Controller
      */
     public function index()
     {
-        $niveaux = Niveau::orderBy('libelle_niveau')->get();
+        $niveaux = Niveau::orderBy('libelle_niveau')->paginate(15);
+
         return view('Administration/niveau', compact('niveaux'));
     }
 
@@ -59,17 +60,32 @@ class NiveauResourceController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Niveau $niveau)
     {
-        //
+        $data = $request->validateWithBag('edition', $this->regles($niveau));
+        $niveau->update($data);
+
+        return redirect()->route('niveau.index')->with('success', 'Niveau modifié avec succès.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Niveau $niveau)
     {
-        //
+        if ($niveau->classes()->exists()) {
+            return redirect()->route('niveau.index')
+                ->with('error', 'Impossible de supprimer ce niveau : des classes y sont rattachées.');
+        }
+
+        if ($niveau->filieres()->whereHas('ues')->exists() || $niveau->filieres()->whereHas('evenements')->exists()) {
+            return redirect()->route('niveau.index')
+                ->with('error', 'Impossible de supprimer ce niveau : des cours ou événements y sont rattachés.');
+        }
+
+        $niveau->delete();
+
+        return redirect()->route('niveau.index')->with('success', 'Niveau supprimé avec succès.');
     }
 
     /**

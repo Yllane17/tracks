@@ -1,27 +1,20 @@
-<footer>
-    {{--
-        Les 3 sections : La première pour les informations de contact,
-        la seconde pour les liens utiles et la
-        troisième pour les informations légales.
-    --}}
-    <div class = "row">
-        <div class = "col-md-4">
-            <h5>Contact</h5>
-            <p>Adresse: IUC, Logbessou, Douala, Cameroun</p>
-            <p>Téléphone: (+237) 655 50 43 97</p>
-            <p>Email: cdwfs.2026@tracks.com</p>
-        </div>
-        <div class = "col-md-4">
-            <h5>Liens utiles</h5>
-            <ul>
-                <li><a href="#">Accueil</a></li>
-                <li><a href="#">À propos</a></li>
-                <li><a href="#">Contact</a></li>
-            </ul>
-        </div>
-        <div class = "col-md-4">
-            <h5>Informations légales</h5>
-            <p>© 2026 Tracks. Tous droits réservés.</p>
+<footer class="mt-auto bg-dark text-light py-4">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <h2 class="h6">Contact</h2>
+                <p class="mb-1">IUC, Logbessou, Douala, Cameroun</p>
+                <p class="mb-1">(+237) 655 50 43 97</p>
+                <a class="link-light" href="mailto:cdwfs.2026@tracks.com">cdwfs.2026@tracks.com</a>
+            </div>
+            <div class="col-md-4">
+                <h2 class="h6">Liens utiles</h2>
+                <a class="link-light" href="{{ url('/') }}">Accueil</a>
+            </div>
+            <div class="col-md-4">
+                <h2 class="h6">Informations légales</h2>
+                <p class="mb-0">&copy; {{ now()->year }} TrackS. Tous droits réservés.</p>
+            </div>
         </div>
     </div>
 </footer>

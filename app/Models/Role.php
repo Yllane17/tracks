@@ -12,35 +12,33 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class Role
- * 
+ *
  * @property int $idRole
  * @property string $libelle
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * 
  * @property Collection|Permission[] $permissions
  * @property Collection|User[] $users
- *
- * @package App\Models
  */
 class Role extends Model
 {
-	protected $table = 'roles';
-	protected $primaryKey = 'idRole';
+    protected $table = 'role';
 
-	protected $fillable = [
-		'libelle'
-	];
+    protected $primaryKey = 'id_role';
 
-	public function permissions()
-	{
-		return $this->belongsToMany(Permission::class, 'permission_role', 'idRole', 'idPermission')
-					->withPivot('id');
-	}
+    protected $fillable = [
+        'libelle',
+    ];
 
-	public function users()
-	{
-		return $this->belongsToMany(User::class, 'user_role', 'id_role', 'id_user')
-					->withTimestamps();
-	}
+    public function permissions()
+    {
+        return $this->belongsToMany(Permission::class, 'permission_role', 'id_role', 'id_permission')
+            ->withTimestamps();
+    }
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'users_role', 'id_role', 'id_user')
+            ->withTimestamps();
+    }
 }

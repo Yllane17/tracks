@@ -1,0 +1,50 @@
+info:
+  name: Partie 1.2
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseurl}}/salles/1"
+  body:
+    type: json
+    data: |-
+
+      [
+        {
+         "libelle_salle": "Amphi 300",
+         "nbre_place": 300,
+         "batiment": "Bâtiment A"
+        },
+
+        {
+          "libelle_salle": "Salle 102",
+          "nbre_place": 30,
+          "batiment": "Bâtiment D"
+        },
+
+        {
+          "libelle_salle": "Salle 201",
+          "nbre_place": 60,
+          "batiment": "Bâtiment B"
+        },
+
+        {
+          "libelle_salle": "Salle 202",
+          "nbre_place": 25,
+          "batiment": "Bâtiment B"
+        }
+      ]
+  auth: inherit
+
+runtime:
+  variables:
+    - name: baseurl
+      value: http://127.0.0.1:8000/api
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

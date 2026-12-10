@@ -1,6 +1,9 @@
 @extends('template.template')
 @section('content')
 
+    @if (session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+    @if (session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
+
     <section class="d-flex justify-content-between align-items-center mb-4">
         <h2> Gestion des Niveaux </h2>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCreation">
@@ -47,6 +50,7 @@
             </tbody>
         </table>
     </div>
+    <div class="d-flex justify-content-center mt-3">{{ $niveaux->links('pagination::bootstrap-5') }}</div>
 
     {{-- Modal de création : HORS de la boucle, il doit toujours exister --}}
     <div class="modal fade" id="modalCreation" tabindex="-1" aria-labelledby="modalCreationLabel"

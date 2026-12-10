@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class Departement
- * 
+ *
  * @property int $id_departement
  * @property string $nom_departement
  * @property string|null $departement_description
@@ -21,36 +21,39 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $idFiliere
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * 
  * @property Filiere|null $filiere
  * @property Collection|User[] $users
- *
- * @package App\Models
  */
 class Departement extends Model
 {
-	protected $table = 'departement';
-	protected $primaryKey = 'id_departement';
+    protected $table = 'departement';
 
-	protected $casts = [
-		'idFiliere' => 'int'
-	];
+    protected $primaryKey = 'id_departement';
 
-	protected $fillable = [
-		'nom_departement',
-		'departement_description',
-		'departement_sigle',
-		'departement_logo',
-		'idFiliere'
-	];
+    protected $casts = [
+        'idFiliere' => 'int',
+    ];
 
-	public function filiere()
-	{
-		return $this->belongsTo(Filiere::class, 'idFiliere');
-	}
+    protected $fillable = [
+        'nom_departement',
+        'description_departement',
+        'sigle_departement',
+        'logo_departement',
+        'idFiliere',
+    ];
 
-	public function users()
-	{
-		return $this->hasMany(User::class, 'id_departement');
-	}
+    public function filiere()
+    {
+        return $this->belongsTo(Filiere::class, 'idFiliere');
+    }
+
+    public function users()
+    {
+        return $this->hasMany(User::class, 'id_departement');
+    }
+
+    public function filieres()
+    {
+        return $this->hasMany(Filiere::class, 'id_departement', 'id_departement');
+    }
 }

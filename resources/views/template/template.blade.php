@@ -7,11 +7,13 @@
         <title>{{ config('app.name', 'Laravel') }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body>
-        <div class="container d-flex flex-column min-vh-100">   <!-- Utilisation de flexbox pour que le footer reste en bas de la page -->
+    <body class="min-vh-100">
+        <div class="app-shell d-flex flex-column min-vh-100">
             @include('template.header')
-            <main class="flex-grow-1">  <!-- Le contenu principal prend tout l'espace disponible -->
-                @yield('content')
+            <main class="flex-grow-1">
+                <div class="container py-4">
+                    @yield('content')
+                </div>
             </main>
             @include('template.footer')
         </div>

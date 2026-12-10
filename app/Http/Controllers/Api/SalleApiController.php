@@ -25,7 +25,7 @@ class SalleApiController extends Controller
 
         return response()->json([
             'total' => $salles->count(),
-            'data'  => $salles,
+            'data' => $salles,
         ]);
     }
 
@@ -34,12 +34,12 @@ class SalleApiController extends Controller
      */
     public function store(Request $request): Response
     {
-        $data  = $request->validate($this->regles());
+        $data = $request->validate($this->regles());
         $salle = Salle::create($data);
 
         return response()->json([
             'message' => 'Salle créée avec succès.',
-            'data'    => $salle,
+            'data' => $salle,
         ], Response::HTTP_CREATED);
 
     }
@@ -58,13 +58,13 @@ class SalleApiController extends Controller
     public function update(Request $request, Salle $salle): Response
     {
         $partiel = $request->isMethod('patch');
-        $data    = $request->validate($this->regles($salle, $partiel));
+        $data = $request->validate($this->regles($salle, $partiel));
 
         $salle->update($data);
 
         return response()->json([
             'message' => 'Salle modifiée avec succès.',
-            'data'    => $salle->fresh(),
+            'data' => $salle->fresh(),
         ]);
 
     }
@@ -87,15 +87,16 @@ class SalleApiController extends Controller
     private function regles(?Salle $salle = null, bool $partiel = false): array
     {
         $requis = $partiel ? 'sometimes' : 'required';
+
         return [
-            'libelle_salle'  => [
+            'libelle_salle' => [
                 $requis, 'string', 'max:120',
-                Rule::unique('salle', 'libelle_salle')->ignore($salle?->id_salle, 'id_salle'),
+                Rule::unique('salle', 'libelle_salle')
+                    ->where(fn ($query) => $query->where('batiment', request('batiment')))
+                    ->ignore($salle?->id_salle, 'id_salle'),
             ],
-            'nbre_place'     => ['sometimes', 'integer', 'min:1', 'max:1000'],
-            'batiment'       => [$requis, 'string', 'max:120'],
+            'nbre_place' => [$requis, 'integer', 'min:1', 'max:1000'],
+            'batiment' => [$requis, 'string', 'max:120'],
         ];
     }
 }
-
-

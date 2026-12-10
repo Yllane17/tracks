@@ -6,81 +6,72 @@ use App\Models\Departement;
 use App\Models\Filiere;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Http\UploadedFile;
-
 
 class FiliereResourceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $filieres = Filiere::with('departements')->get();
-        $departements = Departement::all();
+        $filters = $request->validate([
+            'id_departement' => ['nullable', 'integer', 'exists:departement,id_departement'],
+            'search' => ['nullable', 'string', 'max:120'],
+        ]);
 
-        return view('administration.filiere', compact('filieres', 'departements'));
-    }
+        $filieres = Filiere::query()
+            ->with('departement')
+            ->when($filters['id_departement'] ?? null, fn ($query, $id) => $query->where('id_departement', $id))
+            ->when($filters['search'] ?? null, function ($query, $search) {
+                $query->where(function ($nestedQuery) use ($search) {
+                    $nestedQuery->where('nom_filiere', 'like', '%'.$search.'%')
+                        ->orWhere('code_filiere', 'like', '%'.$search.'%');
+                });
+            })
+            ->orderBy('nom_filiere')
+            ->paginate(15)
+            ->withQueryString();
 
-    private function regles(?Departement $departement = null): array{
-        $sigleObligatoire = $departement?->logo_departement ? 'required' : 'required_with:logo_departement';
+        $departements = Departement::orderBy('nom_departement')->get();
 
-        return [
-            'nom_departement' => ['required', 'string', 'max:128'],
-            'sigle_departement' => [$sigleObligatoire, 'nullable', 'string', 'max:28', Rule::unique('departement', 'sigle_departement')->ignore($departement?->id_departement, 'id_departement')],
-            'description_departement' => ['nullable', 'string', 'max:255'],
-            'logo_departement' => ['nullable', 'image', 'mimes:jpeg,webp,png,gif,svg', 'max:2048'],
-        ];
-    }
-
-    private function stockerLogo(UploadedFile $fichier, string $sigle):string{
-        $chemin = $this->cheminLogo($sigle, $fichier->extension());
-        return $fichier->storeAS(dirname($chemin), basename($chemin), 'public');
-    }
-
-    private function cheminLogo(string $sigle, string $extension):string{
-        $nom = preg_replace('/[^a-zA-Z0-9]/', '_', trim($sigle) );
-        return 'logo/' . $nom . '.' . strtolower($extension);
+        return view('administration.filiere', compact('filieres', 'departements', 'filters'));
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'nomFiliere' => 'required|string|max:120',
-            'code_filiere' => 'required|string|max:20|unique:filieres,code_filiere',
-            'filiere_description' => 'nullable|string|max:255',
-            'departements' => 'nullable|array',
-            'departements.*' => 'exists:departement,id_departement',
+        $data = $request->validateWithBag('ajout', [
+            'code_filiere' => ['required', 'string', 'max:20', Rule::unique('filiere', 'code_filiere')],
+            'nom_filiere' => ['required', 'string', 'max:120'],
+            'description_filiere' => ['nullable', 'string', 'max:255'],
+            'duree_filiere' => ['nullable', 'string', 'max:120'],
+            'id_departement' => ['required', 'integer', 'exists:departement,id_departement'],
         ]);
 
-        $filiere = Filiere::create($data);
+        Filiere::create($data);
 
-        Departement::whereIn('id_departement', $data['departements'] ?? [])
-            ->update(['idFiliere' => $filiere->idFiliere]);
-
-        return redirect()->route('filiere.store', compact('filiere'))->with('success', 'Filière ajoutée.');
+        return redirect()->route('filiere.index')->with('success', 'Filière ajoutée avec succès.');
     }
 
     public function update(Request $request, Filiere $filiere)
     {
-        $data = $request->validate([
-            'nomFiliere' => 'required|string|max:120',
-            'code_filiere' => 'required|string|max:20|unique:filieres,code_filiere,' . $filiere->idFiliere . ',idFiliere',
-            'filiere_description' => 'nullable|string|max:255',
-            'departements' => 'nullable|array',
-            'departements.*' => 'exists:departement,id_departement',
+        $data = $request->validateWithBag('edition', [
+            'nom_filiere' => ['required', 'string', 'max:120'],
+            'description_filiere' => ['nullable', 'string', 'max:255'],
+            'duree_filiere' => ['nullable', 'string', 'max:120'],
+            'id_departement' => ['required', 'integer', 'exists:departement,id_departement'],
         ]);
 
         $filiere->update($data);
 
-        Departement::where('idFiliere', $filiere->idFiliere)->update(['idFiliere' => null]);
-        Departement::whereIn('id_departement', $data['departements'] ?? [])
-            ->update(['idFiliere' => $filiere->idFiliere]);
-
-        return redirect()->route('filiere.update')->with('success', 'Filière modifiée.');
+        return redirect()->route('filiere.index')->with('success', 'Filière modifiée avec succès.');
     }
 
     public function destroy(Filiere $filiere)
     {
+        if ($filiere->ues()->exists() || $filiere->evenements()->exists()) {
+            return redirect()->route('filiere.index')
+                ->with('error', 'Impossible de supprimer cette filière : des cours ou événements y sont rattachés.');
+        }
+
         $filiere->delete();
 
-        return redirect()->route('filiere.destroy')->with('success', 'Filière supprimée.');
+        return redirect()->route('filiere.index')->with('success', 'Filière supprimée avec succès.');
     }
 }

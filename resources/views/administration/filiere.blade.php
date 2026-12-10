@@ -1,209 +1,145 @@
 @extends('template.template')
+
 @section('content')
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Gestion des filières</h1>
+            <p class="text-muted mb-0">Organisez les filières et leur rattachement aux départements.</p>
+        </div>
+        <a href="#creation-filiere" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Nouvelle filière</a>
+    </div>
 
-    <section class="d-flex justify-content-between align-items-center mb-4">
-        <h2> Gestion des Filières </h2>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCreation">
-            <i class="fa-solid fa-plus"></i> Ajouter
-        </button>
-    </section>
+    @if (session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
 
-    {{-- Tableau des filières --}}
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle table-bordered">
+    <form method="GET" action="{{ route('filiere.index') }}" class="card card-body mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="filiere-search" class="form-label">Nom ou code</label>
+                <input id="filiere-search" type="search" name="search" class="form-control"
+                    value="{{ $filters['search'] ?? '' }}" placeholder="Ex. Informatique ou GI">
+            </div>
+            <div class="col-md-5">
+                <label for="filiere-department" class="form-label">Département</label>
+                <select id="filiere-department" name="id_departement" class="form-select">
+                    <option value="">Tous les départements</option>
+                    @foreach ($departements as $departement)
+                        <option value="{{ $departement->id_departement }}"
+                            @selected((string) ($filters['id_departement'] ?? '') === (string) $departement->id_departement)>
+                            {{ $departement->nom_departement }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Filtrer</button>
+                <a href="{{ route('filiere.index') }}" class="btn btn-outline-secondary" aria-label="Effacer les filtres">×</a>
+            </div>
+        </div>
+    </form>
+
+    <div id="creation-filiere" class="card mb-4">
+        <div class="card-header bg-white"><h2 class="h5 mb-0">Ajouter une filière</h2></div>
+        <div class="card-body">
+            <form method="POST" action="{{ route('filiere.create') }}" class="row g-3">
+                @csrf
+                <div class="col-md-3">
+                    <label class="form-label" for="new-code">Code</label>
+                    <input id="new-code" name="code_filiere" class="form-control" maxlength="20"
+                        value="{{ old('code_filiere') }}" required>
+                    @error('code_filiere', 'ajout')<div class="text-danger small">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="new-name">Nom</label>
+                    <input id="new-name" name="nom_filiere" class="form-control" maxlength="120"
+                        value="{{ old('nom_filiere') }}" required>
+                    @error('nom_filiere', 'ajout')<div class="text-danger small">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="new-duration">Durée</label>
+                    <input id="new-duration" name="duree_filiere" class="form-control" maxlength="120"
+                        value="{{ old('duree_filiere') }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="new-department">Département</label>
+                    <select id="new-department" name="id_departement" class="form-select" required>
+                        <option value="">Sélectionner</option>
+                        @foreach ($departements as $departement)
+                            <option value="{{ $departement->id_departement }}"
+                                @selected(old('id_departement') == $departement->id_departement)>
+                                {{ $departement->nom_departement }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('id_departement', 'ajout')<div class="text-danger small">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit" aria-label="Ajouter"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="new-description">Description</label>
+                    <textarea id="new-description" name="description_filiere" class="form-control" rows="2"
+                        maxlength="255">{{ old('description_filiere') }}</textarea>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive card">
+        <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
-                <tr>
-                    <th>Code</th>
-                    <th>Nom</th>
-                    <th>Description</th>
-                    <th>Durée</th>
-                    <th>Departement</th>
-                    <th>Crée le</th>
-                    <th class="text-end">Actions</th>
-                </tr>
+                <tr><th>Code</th><th>Filière</th><th>Département</th><th>Durée</th><th>Description</th><th>Actions</th></tr>
             </thead>
             <tbody>
                 @forelse ($filieres as $filiere)
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
-                        <td>{{ $filiere->nom_filiere }}</td>
-                        <td>{{ $filiere->description_filiere ?? 'Aucune description disponible' }}</td>
-                        <td>{{ $filiere->duree_filiere}}</td>
-                        <td>{{ $filiere->id_departement}}</td>
-                        <td>{{ $filiere->created_at }}</td>
-
-                        <td class="text-end text-nowrap">
-                            {{-- Bouton Modifier avec icône --}}
-                            <button type="button" class="btn btn-sm btn-warning" title="Modifier"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalEdition{{ $filiere->code_filiere }}">
-                                <i class="fa-solid fa-pen-to-square"></i>
+                        <td class="fw-semibold">{{ $filiere->code_filiere }}</td>
+                        <td>
+                            <form id="update-{{ $loop->index }}" method="POST"
+                                action="{{ route('filiere.update', $filiere->code_filiere) }}">
+                                @csrf
+                                @method('PUT')
+                                <input name="nom_filiere" class="form-control form-control-sm"
+                                    value="{{ $filiere->nom_filiere }}" required aria-label="Nom de la filière">
+                            </form>
+                        </td>
+                        <td>
+                            <select form="update-{{ $loop->index }}" name="id_departement" class="form-select form-select-sm" required>
+                                @foreach ($departements as $departement)
+                                    <option value="{{ $departement->id_departement }}"
+                                        @selected($filiere->id_departement == $departement->id_departement)>
+                                        {{ $departement->nom_departement }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td><input form="update-{{ $loop->index }}" name="duree_filiere"
+                            class="form-control form-control-sm" value="{{ $filiere->duree_filiere }}" aria-label="Durée"></td>
+                        <td><input form="update-{{ $loop->index }}" name="description_filiere"
+                            class="form-control form-control-sm" value="{{ $filiere->description_filiere }}" aria-label="Description"></td>
+                        <td class="text-nowrap">
+                            <button form="update-{{ $loop->index }}" class="btn btn-sm btn-outline-primary" title="Enregistrer">
+                                <i class="fa-solid fa-floppy-disk"></i>
                             </button>
-                            {{-- Bouton Supprimer avec icône --}}
-                            <button type="button" class="btn btn-sm btn-danger" title="Supprimer"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalSuppression{{ $filiere->code_filiere }}">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
+                            <form method="POST" action="{{ route('filiere.delete', $filiere->code_filiere) }}" class="d-inline">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-sm btn-outline-danger" title="Supprimer"
+                                    onclick="return confirm('Supprimer cette filière ?')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="7" class="text-center text-muted py-4">Aucune filière enregistré.</td>
-                    </tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aucune filière trouvée.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-
-    {{-- Les modals --}}
-    @foreach ($filieres as $filiere)
-
-        {{-- Modal de création --}}
-        <div class="modal fade" id="modalCreation" tabindex="-1" aria-labelledby="modalCreationLabel"
-            aria-hidden="true">
-
-            <div class="modal-dialog">
-                <form class="modal-content" method="POST" action="/filiere/store">
-                    @csrf
-
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="modalCreationLabel">
-                            Ajouter une filière
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer">
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label for="creation_nom_filiere" class="form-label">
-                                Nom <span class="text-danger">*</span>
-                            </label>
-                            <input type="text" id="creation_nom_filiere" name="nom_filiere"
-                                class="form-control" maxlength="120" value="{{ old('nom_filiere') }}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="creation_description_filiere" class="form-label">
-                                Description
-                            </label>
-                            <textarea id="creation_description_filiere" name="description_filiere" class="form-control" rows="3"
-                                maxlength="255">{{ old('description_filiere') }}</textarea>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="creation_duree_filiere" class="form-label">
-                                Durée <span class="text-danger">*</span>
-                            </label>
-                            <input type="text" id="creation_duree_filiere" name="duree_filiere"
-                                class="form-control" maxlength="120" value="{{ old('duree_filiere') }}" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="creation_departement" class="form-label">
-                                Département <span class="text-danger">*</span>
-                            </label>
-                            <select id="creation_departement" name="nom_departement" class="form-select">
-                                <option>Sélectionner une filière</option>
-                                @foreach ($departments as $departement)
-                                    <option value="{{$departement->nom_departement}}">{{$departement->nom_departement}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-times"></i> Annuler
-                        </button>
-
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fa-solid fa-plus"></i> Ajouter
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {{-- Modal d'édition --}}
-        <div class="modal fade" id="modalEdition{{ $filiere->code_filiere }}" tabindex="-1"
-             aria-labelledby="modalEditionLabel{{ $filiere->code_filiere }}" aria-hidden="true">
-            <div class="modal-dialog">
-                <form class="modal-content bg-white" method="POST" action="/filiere/update">
-                    @csrf
-                    @method('PUT')
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="modalEditionLabel{{ $filiere->code_filiere }}">
-                            Modifier la filière
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label">Nom <span class="text-danger">*</span></label>
-                            <input type="text" name="nom_filiere" class="form-control"
-                                   maxlength="120" required value="{{ $filiere->nom_filiere }}">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Description</label>
-                            <textarea name="description_filiere" class="form-control" rows="3"
-                                      maxlength="255">{{ $filiere->description_filiere }}</textarea>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Durée <span class="text-danger">*</span></label>
-                            <input type="text" name="duree_filiere" class="form-control"
-                                   maxlength="120" required value="{{ $filiere->duree_filiere }}">
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="creation_departement" class="form-label">
-                                Département <span class="text-danger">*</span>
-                            </label>
-                            <select id="creation_departement" name="nom_departement" class="form-select">
-                                <option>Sélectionner une filière</option>
-                                @foreach ($departments as $departement)
-                                    <option value="{{$departement->nom_departement}}">{{$departement->nom_departement}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-times"></i> Annuler</button>
-                        <button type="submit" class="btn btn-warning">
-                            <i class="fa-solid fa-floppy-disk"></i> Enregistrer
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {{-- Modal de confirmation de suppression --}}
-        <div class="modal fade" id="modalSuppression{{ $filiere->code_filiere }}" tabindex="-1"
-             aria-labelledby="modalSuppressionLabel{{ $filiere->code_filiere }}" aria-hidden="true">
-            <div class="modal-dialog">
-                <form class="modal-content bg-white" method="POST" action="/filiere/delete">
-                    @csrf
-                    @method('DELETE')
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="modalSuppressionLabel{{ $filiere->code_filiere }}">
-                            Confirmer la suppression
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-                    </div>
-                    <div class="modal-body">
-                        Voulez-vous vraiment supprimer la filière
-                        <strong>{{ $filiere->nom_filiere }}</strong> ?
-                        Cette action est irréversible.
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-times"></i> Annuler</button>
-                        <button type="submit" class="btn btn-danger">
-                            <i class="fa-solid fa-trash"></i> Supprimer
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-    @endforeach
+    <div class="d-flex justify-content-center mt-3">{{ $filieres->links('pagination::bootstrap-5') }}</div>
 @endsection

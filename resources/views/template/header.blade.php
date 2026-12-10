@@ -1,13 +1,13 @@
 <nav class="navbar navbar-expand-lg bg-body-tertiary">
   <div class="container-fluid">
-    <a class="navbar-brand" href="#">TrackS</a>
+    <a class="navbar-brand" href="{{ route('home') }}">TrackS</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="/">Home</a>
+          <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" aria-current="page" href="{{ route('home') }}">Accueil</a>
         </li>
         {{-- <li class="nav-item">
           <a class="nav-link" href="#">Link</a>
@@ -34,6 +34,8 @@
             Utilisateurs
           </a>
           <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ route('users.index') }}">Gestion des utilisateurs</a></li>
+            <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="{{route("etudiant.index")}}">Etudiants</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="{{route("enseignant.index")}}">Enseignants</a></li>
@@ -52,9 +54,9 @@
             Annee
           </a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="#">Annee academique</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'annees') }}">Années académiques</a></li>
             <li><hr class="dropdown-divider"></li> <!--séparation entre les éléments du menu déroulant-->
-            <li><a class="dropdown-item" href="#">Semestre</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'semestres') }}">Semestres</a></li>
           </ul>
         </li>
 
@@ -64,11 +66,11 @@
             Cours
           </a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="#">UE</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'ues') }}">Unités d’enseignement (UE)</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#">affectation</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'affectations') }}">Affectations</a></li>
             <li><hr class="dropdown-divider"></li> <!--séparation entre les éléments du menu déroulant-->
-            <li><a class="dropdown-item" href="#">EC</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'ecs') }}">Éléments constitutifs (EC)</a></li>
           </ul>
         </li>
 
@@ -78,13 +80,13 @@
             Emploie de temps
           </a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="#">Tranche horaire</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'tranches') }}">Tranches horaires</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#">salle</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'salles') }}">Salles</a></li>
             <li><hr class="dropdown-divider"></li> <!--séparation entre les éléments du menu déroulant-->
-            <li><a class="dropdown-item" href="#">Seance</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'seances') }}">Séances</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#">EDT</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'edt') }}">Emplois du temps</a></li>
           </ul>
         </li>
 
@@ -94,20 +96,21 @@
             Evenements
           </a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="#">Evenement</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'evenements') }}">Événements</a></li>
             <li><hr class="dropdown-divider"></li> <!--séparation entre les éléments du menu déroulant-->
-            <li><a class="dropdown-item" href="#">Notification</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'notifications') }}">Notifications</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#">Seance</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'seances') }}">Séances</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#">EDT</a></li>
+            <li><a class="dropdown-item" href="{{ route('operations.index', 'edt') }}">Emplois du temps</a></li>
           </ul>
         </li>
 
       </ul>
-      <form class="d-flex" role="search">
-        <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-        <button class="btn btn-outline-success" type="submit">Search</button>
+      <form class="d-flex" role="search" method="GET" action="{{ route('users.index') }}">
+        <input class="form-control me-2" type="search" name="search" placeholder="Rechercher un utilisateur"
+          aria-label="Rechercher un utilisateur" value="{{ request('search') }}"/>
+        <button class="btn btn-outline-success" type="submit">Rechercher</button>
       </form>
     </div>
   </div>

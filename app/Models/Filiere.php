@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class Filiere
- * 
+ *
  * @property int $idFiliere
  * @property string $nomFiliere
  * @property string|null $filiere_description
@@ -20,37 +20,55 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $code_filiere
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * 
  * @property Collection|Departement[] $departements
  * @property Collection|Niveau[] $niveaux
  * @property Collection|ModuleUe[] $module_ues
- *
- * @package App\Models
  */
 class Filiere extends Model
 {
-	protected $table = 'filieres';
-	protected $primaryKey = 'idFiliere';
+    protected $table = 'filiere';
 
-	protected $fillable = [
-		'nomFiliere',
-		'filiere_description',
-		'filiere_duree',
-		'code_filiere'
-	];
+    protected $primaryKey = 'code_filiere';
 
-	public function departements()
-	{
-		return $this->hasMany(Departement::class, 'idFiliere');
-	}
+    public $incrementing = false;
 
-	public function niveaux()
-	{
-		return $this->belongsToMany(Niveau::class, 'filiere_niveau', 'idFiliere', 'idNiveau');
-	}
+    protected $keyType = 'string';
 
-	public function module_ues()
-	{
-		return $this->hasMany(ModuleUe::class, 'idFiliere');
-	}
+    protected $fillable = [
+        'code_filiere',
+        'nom_filiere',
+        'description_filiere',
+        'duree_filiere',
+        'id_departement',
+    ];
+
+    public function departement()
+    {
+        return $this->belongsTo(Departement::class, 'id_departement', 'id_departement');
+    }
+
+    public function departements()
+    {
+        return $this->hasMany(Departement::class, 'idFiliere');
+    }
+
+    public function niveaux()
+    {
+        return $this->belongsToMany(Niveau::class, 'filiere_niveau', 'code_filiere', 'id_niveau');
+    }
+
+    public function ues()
+    {
+        return $this->hasMany(Ue::class, 'code_filiere', 'code_filiere');
+    }
+
+    public function evenements()
+    {
+        return $this->hasMany(Evenement::class, 'code_filiere', 'code_filiere');
+    }
+
+    public function module_ues()
+    {
+        return $this->hasMany(ModuleUe::class, 'idFiliere');
+    }
 }

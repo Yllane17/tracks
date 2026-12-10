@@ -1,5 +1,11 @@
 @extends('template.template')
 @section('content')
+    @if (session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
 
     <div class="row">
         {{-- ========================================== --}}
@@ -48,8 +54,8 @@
                     </tbody>
                 </table>
             </div>
+            <div class="mt-3">{{ $roles->links('pagination::bootstrap-5') }}</div>
         </div>
-
         {{-- ========================================== --}}
         {{-- SECTION PERMISSIONS --}}
         {{-- ========================================== --}}
@@ -96,6 +102,7 @@
                     </tbody>
                 </table>
             </div>
+            <div class="mt-3">{{ $permissions->links('pagination::bootstrap-5') }}</div>
         </div>
     </div>
 
